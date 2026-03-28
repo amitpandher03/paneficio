@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calcolatore Teglie Panificio - Acqua 50%</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f4f4f9; padding: 20px; display: flex; justify-content: center; }
+        .container { background: #fff; padding: 25px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 100%; max-width: 450px; }
+        h1 { text-align: center; color: #333; font-size: 20px; border-bottom: 2px solid #00b894; padding-bottom: 10px; }
+        .group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        select, input { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; box-sizing: border-box; }
+        .risultato { margin-top: 20px; padding: 15px; background: #e6fffb; border-radius: 10px; border: 1px solid #85e3d2; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        td { padding: 8px 0; border-bottom: 1px solid #f0f0f0; }
+        .valore { font-weight: bold; text-align: right; color: #00897b; }
+        .footer-info { font-size: 11px; color: #999; margin-top: 15px; text-align: center; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🥖 Calcolo Teglie (Acqua 50%)</h1>
+
+    <div class="group">
+        <label>Tipo di Pane:</label>
+        <select id="tipoPane" onchange="calcola()">
+            <option value="">-- Seleziona Pane --</option>
+            <option value="latte">Pane al Latte (2kg/teglia)</option>
+            <option value="arabo">Pane Arabo (2kg/teglia)</option>
+            <option value="integrale">Pane Integrale (1.5kg/teglia)</option>
+            <option value="semola">Pane di Semola (1.5kg/teglia)</option>
+            <option value="rotondi">Panini Rotondi (1kg/teglia)</option>
+            <option value="kaiser">Kaiser (1kg/teglia)</option>
+        </select>
+    </div>
+
+    <div class="group">
+        <label>Numero di Teglie:</label>
+        <input type="number" id="numTeglie" placeholder="Inserisci n° teglie" oninput="calcola()" min="0">
+    </div>
+
+    <div id="boxRisultato" class="risultato" style="display:none;">
+        <div id="infoFarina" style="font-size: 18px; color: #333; margin-bottom: 10px;"></div>
+        <table id="listaIngredienti"></table>
+    </div>
+
+    <div class="footer-info">Acqua impostata al 50% per tutti gli impasti.</div>
+</div>
+
+<script>
+function calcola() {
+    const pane = document.getElementById('tipoPane').value;
+    const teglie = parseFloat(document.getElementById('numTeglie').value);
+    const box = document.getElementById('boxRisultato');
+    const tabella = document.getElementById('listaIngredienti');
+    const info = document.getElementById('infoFarina');
+
+    if (!pane || !teglie || teglie <= 0) {
+        box.style.display = 'none';
+        return;
+    }
+
+    let farinaPerTeglia = 0;
+    switch(pane) {
+        case 'latte': farinaPerTeglia = 2; break;
+        case 'arabo': farinaPerTeglia = 2; break;
+        case 'integrale': farinaPerTeglia = 1.5; break;
+        case 'semola': farinaPerTeglia = 1.5; break;
+        case 'rotondi': farinaPerTeglia = 1; break;
+        case 'kaiser': farinaPerTeglia = 1; break;
+    }
+
+    const fTot = teglie * farinaPerTeglia;
+    info.innerHTML = `Totale Farina: <strong>${fTot.toFixed(1)} kg</strong>`;
+    
+    let righe = "";
+    const add = (nome, valore, unita) => {
+        righe += `<tr><td>${nome}</td><td class="valore">${valore} ${unita}</td></tr>`;
+    };
+
+    // --- CALCOLO ACQUA (50%) ---
+    if (pane === 'arabo') {
+        // Tua ricetta: 50% acqua meno 1 litro
+        add("Acqua (50% - 1L)", (fTot * 0.5 - 1).toFixed(1), "L");
+    } else {
+        // Standard 50% per tutti gli altri
+        add("Acqua (50%)", (fTot * 0.5).toFixed(1), "L");
+    }
+
+    // --- ALTRI INGREDIENTI ---
+    add("Lievito (3%)", (fTot * 30).toFixed(0), "g");
+    add("Sale (2%)", (fTot * 20).toFixed(0), "g");
+
+    if (pane === 'latte') {
+        add("Latte (1%)", (fTot * 10).toFixed(0), "g");
+        add("Plus (0,5%)", (fTot * 5).toFixed(0), "g");
+        add("Malto (1%)", (fTot * 10).toFixed(0), "g");
+    } 
+    else if (pane === 'arabo') {
+        add("Olio (3%)", (fTot * 30).toFixed(0), "g");
+        add("Latte (1%)", (fTot * 10).toFixed(0), "g");
+        add("Plus (0,5%)", (fTot * 5).toFixed(0), "g");
+        add("Malto (1%)", (fTot * 10).toFixed(0), "g");
+    }
+    else if (pane === 'integrale') {
+        add("Farina 1 (40%)", (fTot * 0.4).toFixed(1), "kg");
+        add("Farina Integrale (60%)", (fTot * 0.6).toFixed(1), "kg");
+        add("Plus (1%)", (fTot * 10).toFixed(0), "g");
+        add("Malto (1%)", (fTot * 10).toFixed(0), "g");
+    }
+    else if (pane === 'semola') {
+        add("Semola (base)", (fTot * 0.88).toFixed(1), "kg");
+        add("Farina Bianca", (fTot * 0.12).toFixed(1), "kg");
+        add("Olio (3%)", (fTot * 30).toFixed(0), "g");
+        add("Plus (1%)", (fTot * 10).toFixed(0), "g");
+    }
+    else if (pane === 'rotondi') {
+        add("Plus (0,5%)", (fTot * 5).toFixed(0), "g");
+        add("Malto (1%)", (fTot * 10).toFixed(0), "g");
+    }
+    else if (pane === 'kaiser') {
+        add("Plus (0,5%)", (fTot * 5).toFixed(0), "g");
+        add("Latte (1%)", (fTot * 10).toFixed(0), "g");
+    }
+
+    tabella.innerHTML = righe;
+    box.style.display = 'block';
+}
+</script>
+</body>
+</html>
